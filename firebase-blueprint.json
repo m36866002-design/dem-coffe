@@ -1,0 +1,76 @@
+{
+  "entities": {
+    "Review": {
+      "title": "Review",
+      "description": "User feedback for the restaurant",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string", "description": "Display name of the reviewer" },
+        "authorEmail": { "type": "string", "description": "Email of the reviewer" },
+        "rating": { "type": "number", "description": "Star rating from 1 to 5" },
+        "comment": { "type": "string", "description": "The review text" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" },
+        "approved": { "type": "boolean", "description": "Whether the review is visible to the public" },
+        "userId": { "type": "string", "description": "Firebase Auth UID" }
+      },
+      "required": ["authorName", "rating", "comment", "createdAt", "approved", "userId"]
+    },
+    "Reservation": {
+      "title": "Reservation",
+      "description": "Table booking information",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "date": { "type": "string" },
+        "people": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string" }
+      },
+      "required": ["name", "phone", "date", "people", "createdAt", "userId"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Admin users list",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" }
+      },
+      "required": ["email"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Food or drink item in the menu",
+      "type": "object",
+      "properties": {
+        "name": { "type": "object", "description": "Names in different languages" },
+        "description": { "type": "object", "description": "Descriptions in different languages" },
+        "price": { "type": "string" },
+        "calories": { "type": "string", "description": "Calorie count" },
+        "category": { "type": "string", "enum": ["Antipasti", "Primi", "Secondi", "Dolci"] },
+        "image": { "type": "string" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "description", "price", "category", "order"]
+    }
+  },
+  "firestore": {
+    "/reviews/{reviewId}": {
+      "schema": "Review",
+      "description": "Global reviews collection"
+    },
+    "/reservations/{reservationId}": {
+      "schema": "Reservation",
+      "description": "Customer reservations"
+    },
+    "/admins/{adminId}": {
+      "schema": "Admin",
+      "description": "List of admin UIDs"
+    },
+    "/menuItems/{itemId}": {
+      "schema": "MenuItem",
+      "description": "Menu items collection"
+    }
+  }
+}

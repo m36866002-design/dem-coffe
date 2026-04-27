@@ -1,0 +1,32 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", serif;
+
+  --color-accent: var(--accent);
+  --color-sand: var(--sand);
+  --color-obsidian: var(--obsidian);
+
+  --animate-pulse-slow: pulse 8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-pulse-slower: pulse 12s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+:root {
+  --accent: #C6AC8F;
+  --sand: #EAE0D5;
+  --obsidian: #0A0908;
+}
+
+.light {
+  --accent: #8E735B;
+  --sand: #2C2C2C;
+  --obsidian: #FDFCFB;
+}
+
+@layer base {
+  body {
+    @apply bg-obsidian text-sand font-serif antialiased selection:bg-accent selection:text-obsidian transition-colors duration-500;
+  }
+}

@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Helper: Incoming data
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // --- Reviews ---
+    match /reviews/{reviewId} {
+      function isValidReview(data) {
+        return data.authorName is string && data.authorName.size() <= 100 &&
+               data.authorEmail is string && data.authorEmail.size() <= 100 &&
+               data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+               data.comment is string && data.comment.size() <= 1000 &&
+               data.approved is bool &&
+               data.userId == request.auth.uid &&
+               data.createdAt == request.time;
+      }
+
+      allow list: if resource.data.approved == true || isAdmin();
+      allow get: if isValidId(reviewId) && (resource.data.approved == true || isAdmin() || isOwner(resource.data.userId));
+      
+      allow create: if isSignedIn() && isValidReview(incoming()) && incoming().approved == false;
+      
+      allow update: if (isAdmin() && incoming().diff(resource.data).affectedKeys().hasOnly(['approved'])) ||
+                    (isAdmin());
+      
+      allow delete: if isAdmin();
+    }
+
+    // --- Reservations ---
+    match /reservations/{reservationId} {
+      function isValidReservation(data) {
+        return data.name is string && data.name.size() <= 100 &&
+               data.phone is string && data.phone.size() <= 30 &&
+               data.date is string &&
+               data.people is string &&
+               data.userId == request.auth.uid &&
+               data.createdAt == request.time;
+      }
+
+      allow list: if isAdmin();
+      allow get: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if isSignedIn() && isValidReservation(incoming());
+      allow update, delete: if isAdmin();
+    }
+
+    // --- Admins ---
+    match /admins/{adminId} {
+      allow read: if isSignedIn();
+      allow write: if false; // Only manageable via Firebase Console or special script
+    }
+
+    // --- Menu Items ---
+    match /menuItems/{itemId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
